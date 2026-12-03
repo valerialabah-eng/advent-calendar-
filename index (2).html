@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Слідами зимових звірят у лісі</title>
+<style>
+:root{--bg:#10241f;--bg2:#1a3a31;--snow:#f5f9fc;--ink:#1d2b2a;--berry:#c8434f;--gold:#f4b942;--card:#fffdf8;--ok:#2e8b57;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 70%) fixed;color:var(--snow);min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+header{max-width:720px;margin:0 auto 14px;text-align:center}
+h1{font-size:clamp(1.5rem,6vw,2.3rem);margin:6px 0 4px;line-height:1.15}
+.sub{margin:0 0 12px;opacity:.85;font-size:1rem}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.stars{background:var(--gold);color:#4a3200;border-radius:99px;padding:8px 16px;font-weight:700;font-size:1.1rem}
+button{font:inherit;cursor:pointer}
+.teacher{background:transparent;color:var(--snow);border:2px solid var(--snow);border-radius:99px;padding:8px 16px;min-height:44px}
+.teacher[aria-pressed=true]{background:var(--snow);color:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr)}}
+.win{aspect-ratio:1;border-radius:16px;border:0;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .15s}
+.win:active{transform:translateY(3px)}
+.win .n{font-size:1.6rem;line-height:1}
+.win .ic{font-size:1.2rem}
+.win.locked{background:#335046;color:#a9c2b8;box-shadow:none}
+.win.today{outline:4px solid var(--gold);animation:pulse 2s infinite}
+.win.done{background:#e3f4e8}
+.win.done::after{content:"⭐";position:absolute;top:2px;right:4px;font-size:1rem}
+.win.shake{animation:shake .4s}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--snow);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(5,15,12,.75);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal.on{display:flex}
+.card{background:var(--card);color:var(--ink);border-radius:22px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px;position:relative}
+.type{display:inline-block;background:var(--bg2);color:var(--snow);border-radius:99px;padding:4px 12px;font-size:.95rem;margin-bottom:8px}
+.card h2{margin:0 0 8px;font-size:1.25rem}
+.q{font-size:1.2rem;line-height:1.45;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt,.act{font-size:1.1rem;min-height:52px;border-radius:14px;border:2px solid var(--bg2);background:#fff;color:var(--ink);padding:10px 14px;text-align:left}
+.act{background:var(--berry);color:#fff;border-color:var(--berry);text-align:center;font-weight:700;width:100%}
+.opt.bad{background:#fde3e3;border-color:var(--berry);opacity:.7}
+.opt.good{background:#d9f2e1;border-color:var(--ok)}
+.exp{margin-top:14px;padding:12px;border-radius:12px;background:#fff4d6;font-size:1.05rem;line-height:1.45;display:none}
+.exp.on{display:block}
+.close{position:absolute;top:8px;right:10px;border:0;background:none;font-size:1.8rem;width:44px;height:44px;color:var(--ink)}
+.gift{display:none;text-align:center;padding:30px 0}
+.gift.on{display:block}
+.box{width:90px;height:70px;background:var(--berry);margin:40px auto 0;position:relative;border-radius:6px}
+.box::before{content:"";position:absolute;left:41px;top:0;width:8px;height:100%;background:var(--gold)}
+.lid{position:absolute;left:-8px;top:-20px;width:106px;height:22px;background:#e0606a;border-radius:6px;animation:lid .9s .2s forwards}
+.lid::before{content:"";position:absolute;left:49px;top:0;width:8px;height:100%;background:var(--gold)}
+@keyframes lid{60%{transform:translateY(-30px) rotate(-14deg)}100%{transform:translateY(-60px) rotate(-24deg);opacity:0}}
+.pop{display:block;font-size:2.6rem;animation:up .9s .3s both}
+@keyframes up{from{transform:translateY(30px) scale(.2);opacity:0}to{transform:none;opacity:1}}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:40}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+<h1>🐾 Слідами зимових звірят у лісі</h1>
+<p class="sub">Відчиняй віконце свого дня й вирушай слідами!</p>
+<div class="bar">
+<div class="stars" aria-live="polite">⭐ <span id="cnt">0</span> з 24</div>
+<button class="teacher" id="tb" aria-pressed="false">🔑 Режим учителя</button>
+<button class="teacher" id="rb">↺ Скинути зірочки</button>
+</div>
+</header>
+<main class="grid" id="grid"></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div class="card">
+<button class="close" id="cl" aria-label="Закрити">×</button>
+<div class="gift" id="gift"><div class="box"><div class="lid"></div></div><span class="pop">🎁</span></div>
+<div id="body"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<canvas id="cf"></canvas>
+<script>
+/* ============ СПИСОК ЗАВДАНЬ (редагуйте тут) ============
+   t: тип — quiz (вікторина), riddle (загадка), tf (правда чи вигадка),
+      create (творче), move (руханка), kind (добра справа)
+   q: текст завдання;  o: варіанти відповіді (для quiz і riddle);
+   a: номер правильного варіанта (з 0) або для tf: true/false;
+   e: пояснення після відповіді. */
+const TASKS = [
+ {t:"quiz",q:"Хто взимку міняє сіру шубку на білу?",o:["Заєць","Їжак","Борсук"],a:0,e:"Біла шубка непомітна на снігу. Вона ховає зайця від лисиці та сови."},
+ {t:"riddle",q:"Хвіст пухнастий, як парашут. Горішки ховає в дуплі на зиму. Стрибає по гілках. Хто це?",o:["Борсук","Білка","Ворона"],a:1,e:"Білка робить запаси на зиму. Її хвіст допомагає триматися рівноваги."},
+ {t:"tf",q:"Ведмідь узимку міцно спить у барлозі.",a:true,e:"Восени ведмідь накопичує жир. Узимку спить у теплому барлозі й майже не їсть."},
+ {t:"create",q:"Намалюй на папері сліди лісового звірятка. Придумай, куди воно йшло. Розкажи про це одним реченням.",e:"Сліди розповідають історії. Так лісовики дізнаються, хто тут проходив."},
+ {t:"move",q:"Стрибни, як заєць, 10 разів. Потім тихо «прокрадись», як лисиця, 10 кроків. Зроби вдих і видих.",e:"Рух зігріває. Звірята теж багато рухаються, щоб не змерзнути."},
+ {t:"kind",q:"Насип пташкам у годівничку насіння або крихти хліба. Не давай солоного й смаженого.",e:"Взимку птахам важко знайти їжу. Твоя допомога рятує синичок і горобців."},
+ {t:"quiz",q:"Чим харчується лось узимку?",o:["Комарами","Динями","Корою й тонкими гілочками"],a:2,e:"Взимку трави немає. Лось об’їдає кору та гілки дерев."},
+ {t:"riddle",q:"Сірий, зубастий, виє в лісі. Живе у зграї. Хто це?",o:["Вовк","Лисиця","Заєць"],a:0,e:"Вовки живуть зграями. Разом легше знайти їжу й захиститися."},
+ {t:"tf",q:"Лисиця ставить задню лапку в слід передньої, і слід схожий на ланцюжок.",a:true,e:"Так лисиця ступає тихо й залишає акуратний слід «ниточкою»."},
+ {t:"create",q:"Придумай ім’я лісовому звірятку. Напиши про нього 2 речення. Що воно любить їсти взимку?",e:"Письменники теж так починають казки: з героя та його звичок."},
+ {t:"move",q:"Стань «їжачком»: сядь і обійми коліна. Порахуй до 10. Потім «прокинься» й розпрямся.",e:"Їжак на зиму засинає в листі. Він спить, доки не стане тепло."},
+ {t:"kind",q:"На прогулянці підніми одну обгортку й викинь у смітник. Скажи, чому ліс має бути чистим.",e:"Сміття шкодить звірям. Чиста природа безпечна для них."},
+ {t:"quiz",q:"Які сліди залишає птах на снігу?",o:["Круглі ямки","Довгі смуги","Тонкі відбитки з трьох пальців, схожі на ялинку"],a:2,e:"Птахи ходять на тонких пальцях. Тому їхні сліди схожі на маленькі ялинки."},
+ {t:"riddle",q:"Колючий клубочок. Зиму солодко спить. Хто це?",o:["Кріт","Бобер","Їжак"],a:2,e:"Їжак спить у нірці або в купі листя й прокидається навесні."},
+ {t:"tf",q:"Білка спить усю зиму й нічого не їсть.",a:false,e:"Білка не засинає надовго. Вона прокидається й їсть свої запаси."},
+ {t:"create",q:"Склади загадку про зимове звірятко. Прочитай її рідним. Нехай відгадають!",e:"Загадка описує ознаки. Чим цікавіші ознаки, тим веселіше відгадувати."},
+ {t:"move",q:"«Йдемо слідами»: 10 кроків на носочках, потім 10 широких «лосячих» кроків. Повтори двічі.",e:"Лось має довгі ноги й робить великі кроки. Так йому легше йти по снігу."},
+ {t:"kind",q:"Допоможи вдома: накрий на стіл або прибери іграшки. Зроби це без нагадування.",e:"Допомога рідним дарує тепло, як лісова хатинка взимку."},
+ {t:"quiz",q:"Де живе борсук?",o:["На дереві","У річці","У глибокій норі"],a:2,e:"Борсук риє просторі нори з кількома ходами. Узимку там тепло."},
+ {t:"riddle",q:"Вночі літає без шуму. Очі великі, пір’я пухнасте. Хто це?",o:["Дятел","Лелека","Сова"],a:2,e:"М’яке пір’я робить політ безшумним. Тому сова добре полює вночі."},
+ {t:"tf",q:"Олені щороку скидають роги, а потім виростають нові.",a:true,e:"Старі роги відпадають наприкінці зими. Нові виростають до наступної осені."},
+ {t:"create",q:"Намалюй або зліпи з пластиліну казкову ялинку для звірят. Хто живе під нею?",e:"Ялинка дає звірятам схованку від вітру й снігу."},
+ {t:"move",q:"Будь синичкою: помахай «крильцями» 15 разів. Присядь на «гілочку» й заспівай «цінь-цінь».",e:"Синички активні навіть у мороз. Вони весь день шукають їжу."},
+ {t:"kind",q:"Зроби листівку з теплими словами. Подаруй її комусь сьогодні.",e:"Добре слово зігріває краще за шарфик. З прийдешніми святами!"}
+];
+const TYPES={quiz:["🧩","Вікторина"],riddle:["🔮","Загадка"],tf:["✅","Правда чи вигадка"],create:["🎨","Творче завдання"],move:["🤸","Руханка"],kind:["💛","Добра справа"]};
+/* ============ КІНЕЦЬ СПИСКУ ============ */
+
+const $=id=>document.getElementById(id);
+const KEY="advent-zviryata-2026";
+let done=new Set(),teacher=false;
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const now=new Date();
+const today=now.getMonth()===11?now.getDate():0; // відчиняється лише у грудні
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.id);toast.id=setTimeout(()=>t.classList.remove("on"),2200)}
+
+function render(){
+  const g=$("grid");g.innerHTML="";
+  TASKS.forEach((k,i)=>{
+    const d=i+1,open=teacher||d<=today;
+    const b=document.createElement("button");
+    b.className="win"+(open?"":" locked")+(d===today?" today":"")+(done.has(i)?" done":"");
+    b.innerHTML='<span class="n">'+d+'</span><span class="ic">'+(open?TYPES[k.t][0]:"🔒")+'</span>';
+    b.setAttribute("aria-label","Віконце "+d+(open?"":", замкнене"));
+    b.onclick=()=>{
+      if(!open){b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400);
+        toast(today?"Це віконце відчиниться "+d+" грудня":"Календар відчиняється з 1 грудня");return}
+      openTask(i)};
+    g.appendChild(b);
+  });
+  $("cnt").textContent=done.size;
+}
+
+function openTask(i){
+  const k=TASKS[i],body=$("body"),gift=$("gift");
+  body.innerHTML="";body.style.display="none";
+  $("modal").classList.add("on");
+  const show=()=>{gift.classList.remove("on");body.style.display="block";build(i)};
+  if(done.has(i)){show();return}
+  gift.classList.remove("on");void gift.offsetWidth;gift.classList.add("on");
+  setTimeout(show,matchMedia("(prefers-reduced-motion:reduce)").matches?0:1500);
+}
+
+function build(i){
+  const k=TASKS[i],body=$("body");
+  body.innerHTML='<span class="type">'+TYPES[k.t][0]+" "+TYPES[k.t][1]+'</span><h2>Віконце '+(i+1)+'</h2><p class="q"></p><div class="opts"></div><div class="exp"></div>';
+  body.querySelector(".q").textContent=k.q;
+  const box=body.querySelector(".opts"),exp=body.querySelector(".exp");
+  const finish=()=>{exp.textContent="💡 "+k.e;exp.classList.add("on");
+    if(teacher){toast("Режим учителя: зірочка не нараховується");return}
+    if(!done.has(i)){done.add(i);save();render();confetti();toast("⭐ Зірочка твоя!")}};
+  if(done.has(i)){exp.textContent="💡 "+k.e;exp.classList.add("on")}
+  if(k.o||k.t==="tf"){
+    const opts=k.t==="tf"?["Правда","Вигадка"]:k.o;
+    const right=k.t==="tf"?(k.a?0:1):k.a;
+    opts.forEach((o,n)=>{
+      const b=document.createElement("button");b.className="opt";b.textContent=o;
+      b.onclick=()=>{
+        if(n===right){b.classList.add("good");[...box.children].forEach(x=>x.disabled=true);finish()}
+        else{b.classList.add("bad");b.disabled=true;exp.textContent="Ще не те. Спробуй ще раз! 💡 "+k.e;exp.classList.add("on")}
+      };
+      box.appendChild(b);
+    });
+  }else if(!done.has(i)){
+    const b=document.createElement("button");b.className="act";b.textContent="✔ Зроблено!";
+    b.onclick=()=>{b.remove();finish()};box.appendChild(b);
+  }
+}
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const col=["#f4b942","#c8434f","#4fb0c6","#7bc47f","#fff"];
+  const p=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-2,s:4+Math.random()*6,c:col[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,c.width,c.height);
+    p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.4;q.r+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});
+    if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+$("cl").onclick=()=>$("modal").classList.remove("on");
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on")};
+addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("on")});
+$("tb").onclick=()=>{teacher=!teacher;$("tb").setAttribute("aria-pressed",teacher);render();toast(teacher?"Режим учителя: усі віконця відчинені":"Режим учителя вимкнено")};
+$("rb").onclick=()=>{if(confirm("Скинути всі зірочки на цьому пристрої?")){done.clear();save();render();toast("Зірочки скинуто")}};
+render();
+
+/* Сніжинки на фоні: щоб змінити кількість, поправте число 0.00006 (менше — менше сніжинок) */
+(function(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("snow"),x=c.getContext("2d");let W,H,fl=[];
+  const mk=(top)=>({x:Math.random()*W,y:top?-10:Math.random()*H,r:1+Math.random()*2.8,v:.3+Math.random()*.7,ph:Math.random()*6.28,sw:.3+Math.random()*.8});
+  function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    const n=Math.min(70,Math.round(W*H*0.00006));while(fl.length<n)fl.push(mk(false));fl.length=n}
+  size();addEventListener("resize",size);
+  (function tick(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.8)";
+    for(const f of fl){f.y+=f.v;f.ph+=.015;f.x+=Math.sin(f.ph)*f.sw;
+      if(f.y>H+10){Object.assign(f,mk(true))}
+      x.globalAlpha=Math.min(1,.35+f.r/4);x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+    x.globalAlpha=1;requestAnimationFrame(tick)})();
+})();
+</script>
+</body>
+</html>
